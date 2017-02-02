@@ -1489,6 +1489,8 @@ public class Settings extends SettingsActivity {
 
     public static class SmartPixelsActivity extends SettingsActivity {}
 
+    public static class DevRunningServicesActivity extends SettingsActivity { /* empty */ }
+
     /** Activity for Personal Context settings. */
     public static class PersonalContextSettingsActivity extends SettingsActivity {
         /* empty */
