@@ -155,6 +155,12 @@
             android:fragment="com.android.settings.notification.StatusBarSettings"
             settings:controller="com.android.settings.notification.StatusBarSettingsPreferenceController" />
 
+        <Preference
+            android:key="default_usb_configuration"
+            android:title="@string/usb_default_config_title"
+            android:icon="@drawable/ic_usb_24"
+            android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment"/>
+
     </PreferenceCategory>
 
     <PreferenceCategory
