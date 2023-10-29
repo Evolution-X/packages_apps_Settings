@@ -43,13 +43,6 @@
         settings:controller="com.android.settings.gestures.DoubleTwistPreferenceController" />
 
     <Preference
-        android:key="gesture_system_navigation_input_summary"
-        android:title="@string/system_navigation_title"
-        android:fragment="com.android.settings.gestures.SystemNavigationGestureSettings"
-        settings:controller="com.android.settings.gestures.SystemNavigationPreferenceController"
-        settings:keywords="@string/keywords_system_navigation" />
-
-    <Preference
         android:key="gesture_double_tap_screen_to_sleep_summary"
         android:title="@string/double_tap_screen_to_sleep_title"
         android:fragment="com.android.settings.gestures.DoubleTapScreenToSleepSettings"
