@@ -1491,6 +1491,8 @@ public class Settings extends SettingsActivity {
 
     public static class DevRunningServicesActivity extends SettingsActivity { /* empty */ }
 
+    public static class ScreenRefreshRateActivity extends SettingsActivity {}
+
     /** Activity for Personal Context settings. */
     public static class PersonalContextSettingsActivity extends SettingsActivity {
         /* empty */
