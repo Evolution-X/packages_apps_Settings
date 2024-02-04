@@ -72,7 +72,7 @@ public class ScreenOnTimeController extends BasePreferenceController {
 
     void handleScreenOnTimeUpdated(
             Long screenOnTime, String slotTimestamp, String accessibilitySlotTimestamp) {
-        if (screenOnTime == null || !isAvailable()) {
+        if (screenOnTime == null || screenOnTime <= 0 || !isAvailable()) {
             mRootPreference.setVisible(false);
             mScreenOnTimeTextPreference.setVisible(false);
             return;
