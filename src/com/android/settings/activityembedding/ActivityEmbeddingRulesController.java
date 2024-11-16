@@ -248,7 +248,7 @@ public class ActivityEmbeddingRulesController {
             addActivityFilter(activityFilters, searchIntent);
         }
 
-        final Intent intent = new Intent(mContext, Settings.NetworkDashboardActivity.class);
+        final Intent intent = new Intent(mContext, Settings.EvolutionSettingsActivity.class);
         intent.putExtra(SettingsActivity.EXTRA_IS_SECOND_LAYER_PAGE, true);
         intent.putExtra(
                 android.provider.Settings
