@@ -50,6 +50,19 @@
         android:summary="@string/assisted_gps_summary"
         settings:controller="com.android.settings.location.AgpsPreferenceController"/>
 
+    <Preference
+        android:key="mock_location_app"
+        android:title="@string/mock_location_app"
+        settings:controller="com.android.settings.location.MockLocationAppPreferenceController"/>
+
+    <SwitchPreferenceCompat
+        android:key="override_mock_location"
+        android:title="@string/override_mock_location_title"
+        android:summaryOn="Mock locations are hidden from apps"
+        android:summaryOff="Apps can detect mock locations"
+        android:defaultValue="false"
+        settings:controller="com.android.settings.location.OverrideMockLocationPreferenceController" />
+
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:key="location_advanced_settings">
 
