@@ -43,6 +43,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
 import com.android.settings.Settings.MobileNetworkActivity;
@@ -50,6 +51,7 @@ import com.android.settings.SettingsActivity;
 import com.android.settings.Utils;
 import com.android.settings.datausage.BillingCyclePreferenceController;
 import com.android.settings.datausage.DataUsageSummaryPreferenceController;
+import com.android.settings.network.AllowedNetworkTypesListener;
 import com.android.settings.network.CarrierWifiTogglePreferenceController;
 import com.android.settings.network.MobileNetworkRepository;
 import com.android.settings.network.SubscriptionUtil;
@@ -103,6 +105,10 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
     private static final String BUTTON_CDMA_SYSTEM_SELECT_KEY = "cdma_system_select_key";
     private static final String BUTTON_CDMA_SUBSCRIPTION_KEY = "cdma_subscription_key";
 
+    private static final String KEY_FORCE_LTE_CA = "force_lte_ca";
+    private SwitchPreferenceCompat mForceLteCAPreference;
+    private AllowedNetworkTypesListener mAllowedNetworkTypesListener;
+
     private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
 
     private TelephonyManager mTelephonyManager;
@@ -125,6 +131,7 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
         public void onReceive(Context context, Intent intent) {
             if (intent.getAction().equals(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED)) {
                 redrawPreferenceControllers();
+                updateForceLteCAState();
             }
         }
     };
@@ -386,6 +393,21 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
                 setTelephonyAvailabilityStatus(getPreferenceControllersAsList());
 
         super.onCreate(icicle);
+
+        mForceLteCAPreference = findPreference(KEY_FORCE_LTE_CA);
+        if (mForceLteCAPreference != null) {
+            mForceLteCAPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enabled = (Boolean) newValue;
+                int phoneId = SubscriptionManager.getPhoneId(mSubId);
+                Settings.Global.putInt(
+                        getContext().getContentResolver(),
+                        Settings.Global.FORCE_LTE_CA + "_" + phoneId,
+                        enabled ? 1 : 0
+                );
+                return true;
+            });
+        }
+
         if (isUiRestricted()) {
             Log.d(LOG_TAG, "Mobile network page is disallowed.");
             finish();
@@ -395,6 +417,8 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
         mUserManager = (UserManager) context.getSystemService(Context.USER_SERVICE);
         mTelephonyManager = context.getSystemService(TelephonyManager.class)
                 .createForSubscriptionId(mSubId);
+        mAllowedNetworkTypesListener = new AllowedNetworkTypesListener(context.getMainExecutor());
+        mAllowedNetworkTypesListener.setAllowedNetworkTypesListener(this::updateForceLteCAState);
 
         session.close();
 
@@ -426,12 +450,32 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
         super.onResume();
         mMobileNetworkRepository.addRegister(this, this, mSubId);
         mMobileNetworkRepository.updateEntity();
+        if (mAllowedNetworkTypesListener != null
+                && SubscriptionManager.isValidSubscriptionId(mSubId)) {
+            mAllowedNetworkTypesListener.register(getContext(), mSubId);
+        }
+
+        updateForceLteCAState();
+
         // TODO: remove log after fixing b/182326102
         Log.d(LOG_TAG, "onResume() subId=" + mSubId);
         redrawPreferenceControllers();
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED);
         getContext().registerReceiver(mBrocastReceiver, intentFilter, Context.RECEIVER_EXPORTED);
+    }
+
+    private void updateForceLteCAState() {
+        if (mForceLteCAPreference != null) {
+            int phoneId = SubscriptionManager.getPhoneId(mSubId);
+            boolean enabled = Settings.Global.getInt(
+                    getContext().getContentResolver(),
+                    Settings.Global.FORCE_LTE_CA + "_" + phoneId,
+                    0) == 1;
+            mForceLteCAPreference.setChecked(enabled);
+            mForceLteCAPreference.setEnabled(
+                    MobileNetworkUtils.isLteOrAboveAllowedNetworkTypes(mTelephonyManager));
+        }
     }
 
     private void onSubscriptionDetailChanged() {
@@ -451,6 +495,10 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
     @Override
     public void onPause() {
         mMobileNetworkRepository.removeRegister(this);
+        if (mAllowedNetworkTypesListener != null
+                && SubscriptionManager.isValidSubscriptionId(mSubId)) {
+            mAllowedNetworkTypesListener.unregister(getContext(), mSubId);
+        }
         getContext().unregisterReceiver(mBrocastReceiver);
         super.onPause();
     }
