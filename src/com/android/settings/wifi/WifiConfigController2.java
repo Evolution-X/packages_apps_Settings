@@ -294,7 +294,7 @@ public class WifiConfigController2 implements DefaultLifecycleObserver,
         mWifiManager = wifiManager;
         mAndroidKeystoreAliasLoader = androidKeystoreAliasLoader;
         mIsMultiUser = WifiUtils.hasMultipleNonProfileUsers(mContext);
-        if (mWifiEntry != null) {
+        if (mWifiEntry != null && mWifiEntry.getWifiConfiguration() != null) {
             mIsNetworkEditable = WifiUtils.isNetworkEditable(mWifiEntry, mContext);
         }
         initWifiConfigController2(wifiEntry);
