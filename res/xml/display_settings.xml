@@ -94,6 +94,12 @@
             android:summary="@string/summary_placeholder"
             android:fragment="com.android.settings.display.ScreenTimeoutSettings"
             settings:controller="com.android.settings.display.ScreenTimeoutPreferenceController"/>
+
+        <org.evolution.settings.preferences.SystemSettingSwitchPreference
+            android:key="face_down_detection"
+            android:title="@string/face_down_sleep_title"
+            android:summary="@string/face_down_sleep_summary"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory
