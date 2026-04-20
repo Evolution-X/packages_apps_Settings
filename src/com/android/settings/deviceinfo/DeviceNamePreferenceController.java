@@ -36,6 +36,7 @@ import com.android.settings.R;
 import com.android.settings.Utils;
 import com.android.settings.bluetooth.BluetoothLengthDeviceNameFilter;
 import com.android.settings.core.BasePreferenceController;
+import com.android.settings.deviceinfo.DeviceNameUtils;
 import com.android.settings.widget.ValidatedEditTextPreference;
 import com.android.settings.wifi.tether.WifiDeviceNameTextValidator;
 import com.android.settingslib.core.lifecycle.LifecycleObserver;
@@ -50,7 +51,6 @@ public class DeviceNamePreferenceController extends BasePreferenceController
         OnSaveInstanceState,
         OnCreate {
 
-    private static final String KEY_MARKET_NAME_PROP = "ro.product.marketname";
     private static final String KEY_PENDING_DEVICE_NAME = "key_pending_device_name";
     @VisibleForTesting
     static final int RES_SHOW_DEVICE_NAME_BOOL = R.bool.config_show_device_name;
@@ -88,11 +88,17 @@ public class DeviceNamePreferenceController extends BasePreferenceController
 
         // Try using market name if there is not set device name
         if (deviceName == null) {
-            deviceName = SystemProperties.get(KEY_MARKET_NAME_PROP, null);
+            String manufacturer = DeviceNameUtils.sanitize(
+                    SystemProperties.get("ro.product.manufacturer", Build.MANUFACTURER));
+            String marketName = DeviceNameUtils.getMarketName();
 
-            // If market name is not available, fallback to device model
-            if (deviceName == null)
-                deviceName = Build.MODEL;
+            if (!marketName.isEmpty()) {
+                deviceName = DeviceNameUtils.prefixIfNeeded(manufacturer, marketName);
+            } else {
+                // If market name is not available, fallback to device model
+                String model = DeviceNameUtils.sanitize(Build.MODEL);
+                deviceName = DeviceNameUtils.prefixIfNeeded(manufacturer, model);
+            }
         }
         mDeviceName = deviceName;
     }
