@@ -65,6 +65,9 @@ android_library {
         "res-product",
         "Evolver/res",
     ],
+
+    asset_dirs: ["Evolver/assets"],
+
     optional_uses_libs: ["com.android.extensions.appfunctions"],
     static_libs: [
         // External dependencies
@@ -146,6 +149,10 @@ android_library {
 
         // Axion dependencies
         "ax_compose",
+        "tensorflowlite_java",
+        "tflite_support_java",
+        "tensorflow-lite-gpu",
+        "tensorflow-lite-gpu-api",
     ],
 
     plugins: [
@@ -238,6 +245,14 @@ android_app {
         "android.app.flags-aconfig",
         "android.location.flags-aconfig",
         "android.view.accessibility.flags-aconfig",
+    ],
+    use_embedded_native_libs: true,
+    jni_libs: [
+        "libtensorflowlite_jni",
+        "libtensorflowlite_gpu_jni",
+    ],
+    aaptflags: [
+        "-0 .tflite",
     ],
 }
 
