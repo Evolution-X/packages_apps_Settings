@@ -131,6 +131,7 @@ public class PowerUsageAdvanced extends PowerUsageBase {
         }
         mPackageMonitor.unregister();
         mExecutor.shutdown();
+        BatteryDiffEntry.clearCache();
     }
 
     @Override
