@@ -293,8 +293,8 @@ public class AppButtonsPreferenceController extends BasePreferenceController imp
                     RestrictedLockUtilsInternal.checkIfUninstallBlocked(mActivity, packageName,
                             mUserId);
             boolean uninstallBlockedBySystem = mAppsControlDisallowedBySystem
-                    || RestrictedLockUtilsInternal.hasBaseUserRestriction(mActivity, packageName,
-                    mUserId);
+                    || RestrictedLockUtilsInternal.hasBaseUserRestriction(mActivity,
+                            UserManager.DISALLOW_UNINSTALL_APPS, mUserId);
             if (admin != null && !uninstallBlockedBySystem) {
                 RestrictedLockUtils.sendShowAdminSupportDetailsIntent(mActivity, admin);
                 return true;
