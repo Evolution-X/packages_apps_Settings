@@ -22,7 +22,6 @@ import android.app.UiModeManager
 import android.content.Context
 import android.content.res.Configuration
 import android.location.LocationManager
-import android.os.PowerManager
 import android.provider.Settings
 import com.android.settings.R
 import com.android.settings.flags.Flags
@@ -137,7 +136,7 @@ class DarkModeApiFirstScreen :
 
             set {
                 precondition(R.string.dark_theme_power_saver_precondition) {
-                    if (!context.isPowerSaveMode()) {
+                    if (!DarkThemeBatterySaver.isLocked(context)) {
                         Allowed
                     } else {
                         InvalidPreference(
@@ -189,7 +188,7 @@ class DarkModeApiFirstScreen :
 
             set {
                 precondition(R.string.dark_theme_power_saver_precondition) {
-                    if (!context.isPowerSaveMode()) {
+                    if (!DarkThemeBatterySaver.isLocked(context)) {
                         Allowed
                     } else {
                         InvalidPreference(
@@ -224,7 +223,7 @@ class DarkModeApiFirstScreen :
             }
             set {
                 precondition(R.string.dark_theme_power_saver_precondition) {
-                    if (!context.isPowerSaveMode()) {
+                    if (!DarkThemeBatterySaver.isLocked(context)) {
                         Allowed
                     } else {
                         InvalidPreference(
@@ -253,7 +252,7 @@ class DarkModeApiFirstScreen :
             get { execute { context.getDarkThemeAutoMode() } }
             set {
                 precondition(R.string.dark_theme_power_saver_precondition) {
-                    if (!context.isPowerSaveMode()) {
+                    if (!DarkThemeBatterySaver.isLocked(context)) {
                         Allowed
                     } else {
                         InvalidPreference(
@@ -329,9 +328,6 @@ class DarkModeApiFirstScreen :
         internal const val DARK_THEME_END_TIME = "prf_dark_theme_end_time"
         internal const val DARK_THEME_ACTIVATED = "prf_dark_theme_activated"
         internal const val DARK_THEME_AUTO_MODE = "prf_dark_theme_auto_mode"
-
-        private fun Context.isPowerSaveMode() =
-            getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
 
         private val Context.isLocationEnabled: Boolean
             get() = getSystemService(LocationManager::class.java)?.isLocationEnabled == true

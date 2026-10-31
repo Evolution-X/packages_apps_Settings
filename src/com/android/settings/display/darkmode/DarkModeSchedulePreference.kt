@@ -21,7 +21,6 @@ import android.location.LocationManager
 import androidx.preference.DropDownPreference
 import androidx.preference.Preference
 import com.android.settings.R
-import com.android.settings.accessibility.extensions.isPowerSaveMode
 import com.android.settings.display.TwilightLocationDialog
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.DiscreteStringValue
@@ -99,7 +98,7 @@ class DarkModeSchedulePreference(
 
     override fun getEnabledStability() = Stability.UNSTABLE
 
-    override fun isEnabled(context: Context): Boolean = !context.isPowerSaveMode()
+    override fun isEnabled(context: Context): Boolean = !DarkThemeBatterySaver.isLocked(context)
 
     override fun getWritePermit(context: Context, callingPid: Int, callingUid: Int) =
         ReadWritePermit.ALLOW
