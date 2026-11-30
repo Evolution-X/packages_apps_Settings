@@ -25,19 +25,18 @@
         android:title="@string/clipboard_auto_clear_summary"
         settings:searchable="false" />
 
-    <lineageos.preference.LineageSecureSettingMainSwitchPreference
+    <lineageos.preference.SecureSettingMainSwitchPreference
         android:key="clipboard_auto_clear_enabled"
         android:title="@string/clipboard_auto_clear_enabled_title"
         android:defaultValue="true"/>
 
-    <lineageos.preference.LineageSecureSettingListPreference
+    <org.evolution.settings.preferences.SecureSettingListPreference
         android:key="clipboard_auto_clear_timeout"
         android:title="@string/clipboard_auto_clear_timeout_title"
         android:summary="%s"
         android:dependency="clipboard_auto_clear_enabled"
         android:entries="@array/clipboard_auto_clear_timeout_entries"
         android:entryValues="@array/clipboard_auto_clear_timeout_values"
-        android:defaultValue="3600000"
-        settings:controller="com.android.settings.custom.privacy.ClipboardAutoClearTimeoutPreferenceController" />
+        android:defaultValue="3600000" />
 
 </PreferenceScreen>
