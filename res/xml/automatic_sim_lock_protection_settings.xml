@@ -82,6 +82,17 @@
             settings:controller="com.android.settings.network.telephony.ConvertToEsimPreferenceController"/>
     </PreferenceCategory>
 
+    <!-- Lineage additions -->
+    <PreferenceCategory
+        android:key="category_sim_scramble_pin_layout">
+
+        <SwitchPreferenceCompat
+            android:key="sim_scramble_pin_layout"
+            android:title="@string/unlock_scramble_pin_layout_title"
+            android:summary="@string/sim_scramble_pin_layout_summary"
+            settings:controller="com.android.settings.security.SimPinScramblePreferenceController"/>
+    </PreferenceCategory>
+
     <com.android.settingslib.widget.FooterPreference
         android:title="@string/sim_protection_page_footer" />
 
