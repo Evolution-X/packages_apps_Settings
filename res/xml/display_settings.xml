@@ -117,13 +117,11 @@
             android:summary="@string/proximity_wake_summary"
             settings:requiresConfig="@*android:bool/config_pocketModeSupported" />
 
-        <org.evolution.settings.preferences.DeviceConfigSwitchPreference
-            android:key="flip_to_screen_off"
+        <org.evolution.settings.preferences.SystemSettingSwitchPreference
+            android:key="face_down_detection"
             android:title="@string/face_down_sleep_title"
             android:summary="@string/face_down_sleep_summary"
-            settings:deviceConfigNamespace="attention_manager_service"
-            settings:deviceConfigFlag="enable_flip_to_screen_off"
-            settings:deviceConfigDefault="true" />
+            android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory
