@@ -51,8 +51,8 @@ public class MarketNamePreferenceController extends BasePreferenceController {
     public CharSequence getSummary() {
         String manufacturer = DeviceNameUtils.sanitize(
                 SystemProperties.get("ro.product.manufacturer", Build.MANUFACTURER));
-        String marketOrDevice = DeviceNameUtils.sanitize(
-                SystemProperties.get("ro.product.marketname", Build.DEVICE));
+        String marketOrDevice = DeviceNameUtils.getMarketName();
+        if (marketOrDevice.isEmpty()) marketOrDevice = DeviceNameUtils.sanitize(Build.DEVICE);
         return DeviceNameUtils.prefixIfNeeded(manufacturer, marketOrDevice);
     }
 }

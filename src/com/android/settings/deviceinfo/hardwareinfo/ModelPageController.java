@@ -50,6 +50,7 @@ import androidx.preference.Preference;
 
 import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
+import com.android.settings.deviceinfo.DeviceNameUtils;
 import com.android.settings.deviceinfo.HardwareInfoPreferenceController;
 import com.android.settings.deviceinfo.batteryinfo.BatteryDesignCapacityPreferenceController;
 import com.android.settings.overlay.FeatureFactory;
@@ -332,7 +333,7 @@ public class ModelPageController extends BasePreferenceController {
     private String resolveLineageImageUrl(String codename, String oem) {
         final String model = Build.MODEL;
         final String sku = SystemProperties.get("ro.boot.hardware.sku", "");
-        final String market = SystemProperties.get("ro.product.marketname", "");
+        final String market = DeviceNameUtils.getMarketName();
 
         final String cacheKey = "lineage_img_" + codename + "|" + model + "|" + sku;
         final String cachedImage = mPrefs.getString(cacheKey, "");
@@ -443,7 +444,7 @@ public class ModelPageController extends BasePreferenceController {
     // ---- Wikipedia (last resort) -------------------------------------------
 
     private Bitmap fetchWikipediaImage(String oem) {
-        final String market = SystemProperties.get("ro.product.marketname", "").trim();
+        final String market = DeviceNameUtils.getMarketName();
         if (market.isEmpty()) return null;
 
         final Set<String> titles = new LinkedHashSet<>();
@@ -1083,7 +1084,7 @@ public class ModelPageController extends BasePreferenceController {
     }
 
     private String getModel() {
-        String market = SystemProperties.get("ro.product.marketname", "");
+        String market = DeviceNameUtils.getMarketName();
         return market.isEmpty() ? Build.MODEL : market;
     }
 

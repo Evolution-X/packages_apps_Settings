@@ -49,7 +49,6 @@ public class DeviceNamePreferenceController extends BasePreferenceController
         OnSaveInstanceState,
         OnCreate {
 
-    private static final String KEY_MARKET_NAME_PROP = "ro.product.marketname";
     private static final String KEY_PENDING_DEVICE_NAME = "key_pending_device_name";
     @VisibleForTesting
     static final int RES_SHOW_DEVICE_NAME_BOOL = R.bool.config_show_device_name;
@@ -89,8 +88,7 @@ public class DeviceNamePreferenceController extends BasePreferenceController
         if (deviceName == null) {
             String manufacturer = DeviceNameUtils.sanitize(
                     SystemProperties.get("ro.product.manufacturer", Build.MANUFACTURER));
-            String marketName = DeviceNameUtils.sanitize(
-                    SystemProperties.get(KEY_MARKET_NAME_PROP, ""));
+            String marketName = DeviceNameUtils.getMarketName();
 
             if (!marketName.isEmpty()) {
                 deviceName = DeviceNameUtils.prefixIfNeeded(manufacturer, marketName);
