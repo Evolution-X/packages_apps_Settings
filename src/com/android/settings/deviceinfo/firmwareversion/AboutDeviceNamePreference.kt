@@ -69,7 +69,7 @@ class AboutDeviceNamePreference :
             DeviceNameUtils.sanitize(SystemProperties.get(DEVICE_NAME_PROPERTY, Build.DEVICE))
         if (codename.isEmpty()) codename = DeviceNameUtils.sanitize(fallback)
 
-        var marketName = DeviceNameUtils.sanitize(SystemProperties.get(MARKET_NAME_PROPERTY, ""))
+        var marketName = DeviceNameUtils.getMarketName()
         if (marketName.isEmpty()) marketName = DeviceNameUtils.sanitize(Build.MODEL)
         if (marketName.isEmpty()) marketName = fallback
 
@@ -79,7 +79,6 @@ class AboutDeviceNamePreference :
 
     companion object {
         const val KEY = "about_device_name"
-        private const val MARKET_NAME_PROPERTY = "ro.product.marketname"
         private const val BRAND_NAME_PROPERTY = "ro.product.manufacturer"
         private const val DEVICE_NAME_PROPERTY = "ro.product.device"
     }
