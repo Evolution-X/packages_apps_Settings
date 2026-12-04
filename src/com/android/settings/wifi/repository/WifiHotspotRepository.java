@@ -262,10 +262,7 @@ public class WifiHotspotRepository {
 
     /**
      * Get the intended speed type of a SoftApConfiguration, taking into account the currently
-     * available channels and dual band capabilities.
-     *
-     * Single-band configurations may be upgraded to DBS by the framework if available.
-     * (see config_wifiSoftapUpgradeTetheredTo2g5gBridgedIfBandsAreSubset).
+     * available channels and whether the saved configuration uses multiple AP instances.
      */
     private int getSpeedTypeOfConfiguration(@NonNull SoftApConfiguration config) {
         boolean specifies2ghz = false;
@@ -284,20 +281,24 @@ public class WifiHotspotRepository {
                 + ", specifies6ghz=" + specifies6ghz
         );
 
+        // A single AP can list multiple bands as fallbacks.
+        boolean isBridgedConfiguration = configuredChannels.size() > 1 && isDualBand();
         // Check configured bands in order of compatibility.
         if (specifies6ghz && is6gAvailable()) {
-            if (isDualBand() && Flags.enable2And6GhzHotspotSpeed()) return SPEED_2GHZ_6GHZ;
+            if (isBridgedConfiguration && Flags.enable2And6GhzHotspotSpeed()) {
+                return SPEED_2GHZ_6GHZ;
+            }
             return SPEED_6GHZ;
         }
 
         if (specifies5ghz && is5gAvailable()) {
-            if (isDualBand()) return SPEED_2GHZ_5GHZ;
+            if (isBridgedConfiguration) {
+                return SPEED_2GHZ_5GHZ;
+            }
             return SPEED_5GHZ;
         }
 
         if (specifies2ghz) { // Assume 2 GHz is always available
-            // Upgrade to 2 + 5 GHz if available
-            if (isDualBand() && is5gAvailable()) return SPEED_2GHZ_5GHZ;
             return SPEED_2GHZ;
         }
 

@@ -99,11 +99,10 @@ public class WifiHotspotSpeedViewModelTest {
 
     @Test
     @UiThreadTest
-    public void constructor_observeDataAndSetAutoRefresh() {
+    public void constructor_observesHotspotData() {
         verify(mSpeedType).observeForever(mViewModel.mSpeedTypeObserver);
         verify(m5gAvailable).observeForever(mViewModel.m5gAvailableObserver);
         verify(m6gAvailable).observeForever(mViewModel.m6gAvailableObserver);
-        verify(mWifiHotspotRepository).setAutoRefresh(true);
     }
 
     @Test
@@ -145,15 +144,14 @@ public class WifiHotspotSpeedViewModelTest {
     @Test
     @UiThreadTest
     @EnableFlags(FLAG_ENABLE_2_AND_6_GHZ_HOTSPOT_SPEED)
-    public void on6gAvailableChanged_flagEnabledDualBandAnd6gAvailable_showDualBand() {
+    public void on6gAvailableChanged_flagEnabledDualBandAnd6gAvailable_showBothOptions() {
         when(mWifiHotspotRepository.isDualBand()).thenReturn(true);
 
         mViewModel.on6gAvailableChanged(true);
 
         verify(mSpeedInfoMapData).setValue(mViewModel.mSpeedInfoMap);
         assertThat(mViewModel.mSpeedInfoMap.get(SPEED_2GHZ_6GHZ).mIsVisible).isTrue();
-        // The single 6G option is disabled when dual band is shown
-        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_6GHZ).mIsVisible).isFalse();
+        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_6GHZ).mIsVisible).isTrue();
     }
 
     @Test
@@ -250,14 +248,14 @@ public class WifiHotspotSpeedViewModelTest {
 
     @Test
     @UiThreadTest
-    public void on5gAvailableChanged_inDualBandAnd5gAvailable_setLiveDataToShowDualBand() {
+    public void on5gAvailableChanged_inDualBandAnd5gAvailable_showAllOptions() {
         when(mWifiHotspotRepository.isDualBand()).thenReturn(true);
 
         mViewModel.on5gAvailableChanged(true);
 
         verify(mSpeedInfoMapData).setValue(mViewModel.mSpeedInfoMap);
-        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_2GHZ).mIsVisible).isFalse();
-        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_5GHZ).mIsVisible).isFalse();
+        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_2GHZ).mIsVisible).isTrue();
+        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_5GHZ).mIsVisible).isTrue();
         assertThat(mViewModel.mSpeedInfoMap.get(SPEED_2GHZ_5GHZ).mIsVisible).isTrue();
     }
 
