@@ -56,8 +56,8 @@ public class WifiHotspotSpeedViewModel extends AndroidViewModel {
     protected final WifiHotspotRepository mWifiHotspotRepository;
     protected Map<Integer, SpeedInfo> mSpeedInfoMap = new HashMap<>();
     protected MutableLiveData<Map<Integer, SpeedInfo>> mSpeedInfoMapData;
-    protected SpeedInfo mSpeedInfo2g = new SpeedInfo(false, true, false);
-    protected SpeedInfo mSpeedInfo5g = new SpeedInfo(false, true, false);
+    protected SpeedInfo mSpeedInfo2g = new SpeedInfo(false, true, true);
+    protected SpeedInfo mSpeedInfo5g = new SpeedInfo(false, true, true);
     protected SpeedInfo mSpeedInfo2g5g = new SpeedInfo(false, true, true);
     protected SpeedInfo mSpeedInfo6g = new SpeedInfo(false, true, true);
     protected SpeedInfo mSpeedInfo2g6g = new SpeedInfo(false, true, true);
@@ -93,7 +93,7 @@ public class WifiHotspotSpeedViewModel extends AndroidViewModel {
                 && Flags.enable2And6GhzHotspotSpeed();
         log("on6gAvailableChanged(), showDualBand:" + showDualBand);
         mSpeedInfo2g6g.mIsVisible = showDualBand;
-        mSpeedInfo6g.mIsVisible = !showDualBand && mWifiHotspotRepository.is6GHzBandSupported();
+        mSpeedInfo6g.mIsVisible = mWifiHotspotRepository.is6GHzBandSupported();
         updateSpeedInfoMapData();
     }
 
@@ -106,8 +106,6 @@ public class WifiHotspotSpeedViewModel extends AndroidViewModel {
         boolean showDualBand = mWifiHotspotRepository.isDualBand() && available;
         log("on5gAvailableChanged(), showDualBand:" + showDualBand);
         mSpeedInfo2g5g.mIsVisible = showDualBand;
-        mSpeedInfo2g.mIsVisible = !showDualBand;
-        mSpeedInfo5g.mIsVisible = !showDualBand;
         updateSpeedInfoMapData();
     }
 
