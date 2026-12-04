@@ -241,21 +241,9 @@ public class WifiHotspotRepositoryTest {
     }
 
     @Test
-    public void setAutoRefresh_setEnabled_registerCallback() {
-        mRepository.mActiveCountryCodeChangedCallback = null;
-
-        mRepository.setAutoRefresh(true);
-
-        verify(mWifiManager).registerActiveCountryCodeChangedCallback(any(), any());
-    }
-
-    @Test
-    public void setAutoRefresh_setDisabled_registerCallback() {
-        mRepository.setAutoRefresh(true);
-
-        mRepository.setAutoRefresh(false);
-
-        verify(mWifiManager).unregisterActiveCountryCodeChangedCallback(any());
+    public void constructor_registersSoftApCallback() {
+        verify(mWifiManager).registerSoftApCallback(mContext.getMainExecutor(),
+                mRepository.mSoftApCallback);
     }
 
     @Test
@@ -394,7 +382,7 @@ public class WifiHotspotRepositoryTest {
     @Test
     public void updateSpeedType_singleBand5gPreferredBut5gUnavailable_get2gSpeedType() {
         mRepository.mIsDualBand = false;
-        mRepository.mBand5g.hasChannels = false;
+        when(mWifiManager.is5GHzBandSupported()).thenReturn(false);
         SoftApConfiguration config = new SoftApConfiguration.Builder()
                 .setBand(WIFI_5GHZ_BAND_PREFERRED).build();
         when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
@@ -419,7 +407,7 @@ public class WifiHotspotRepositoryTest {
     @Test
     public void updateSpeedType_singleBand6gPreferredBut6gUnavailable_get5gSpeedType() {
         mRepository.mIsDualBand = false;
-        mRepository.mBand6g.hasChannels = false;
+        when(mWifiManager.is6GHzBandSupported()).thenReturn(false);
         SoftApConfiguration config = new SoftApConfiguration.Builder()
                 .setBand(WIFI_6GHZ_BAND_PREFERRED).build();
         when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
@@ -432,8 +420,8 @@ public class WifiHotspotRepositoryTest {
     @Test
     public void updateSpeedType_singleBand6gPreferredBut5gAnd6gUnavailable_get2gSpeedType() {
         mRepository.mIsDualBand = false;
-        mRepository.mBand5g.hasChannels = false;
-        mRepository.mBand6g.hasChannels = false;
+        when(mWifiManager.is5GHzBandSupported()).thenReturn(false);
+        when(mWifiManager.is6GHzBandSupported()).thenReturn(false);
         SoftApConfiguration config = new SoftApConfiguration.Builder()
                 .setBand(WIFI_6GHZ_BAND_PREFERRED).build();
         when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
@@ -444,10 +432,33 @@ public class WifiHotspotRepositoryTest {
     }
 
     @Test
-    public void updateSpeedType_dualBand2gAnd5g_get2gAnd5gSpeedType() {
+    public void updateSpeedType_bridgedCapableWith2gConfig_get2gSpeedType() {
+        mRepository.mIsDualBand = true;
+        SoftApConfiguration config = new SoftApConfiguration.Builder().setBand(BAND_2GHZ).build();
+        when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
+
+        mRepository.updateSpeedType();
+
+        verify(mSpeedType).setValue(SPEED_2GHZ);
+    }
+
+    @Test
+    public void updateSpeedType_bridgedCapableWith5gPreferredConfig_get5gSpeedType() {
         mRepository.mIsDualBand = true;
         SoftApConfiguration config = new SoftApConfiguration.Builder()
                 .setBand(WIFI_5GHZ_BAND_PREFERRED).build();
+        when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
+
+        mRepository.updateSpeedType();
+
+        verify(mSpeedType).setValue(SPEED_5GHZ);
+    }
+
+    @Test
+    public void updateSpeedType_dualBand2gAnd5g_get2gAnd5gSpeedType() {
+        mRepository.mIsDualBand = true;
+        SoftApConfiguration config = new SoftApConfiguration.Builder()
+                .setBands(new int[]{BAND_2GHZ, WIFI_5GHZ_BAND_PREFERRED}).build();
         when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
 
         mRepository.updateSpeedType();
@@ -458,9 +469,9 @@ public class WifiHotspotRepositoryTest {
     @Test
     public void updateSpeedType_dualBand2gAnd5gBut5gUnavailable_get2gSpeedType() {
         mRepository.mIsDualBand = true;
-        mRepository.mBand5g.hasChannels = false;
+        when(mWifiManager.is5GHzBandSupported()).thenReturn(false);
         SoftApConfiguration config = new SoftApConfiguration.Builder()
-                .setBand(WIFI_5GHZ_BAND_PREFERRED).build();
+                .setBands(new int[]{BAND_2GHZ, WIFI_5GHZ_BAND_PREFERRED}).build();
         when(mWifiManager.getSoftApConfiguration()).thenReturn(config);
 
         mRepository.updateSpeedType();
@@ -470,7 +481,7 @@ public class WifiHotspotRepositoryTest {
 
     @Test
     @EnableFlags(FLAG_ENABLE_2_AND_6_GHZ_HOTSPOT_SPEED)
-    public void updateSpeedType_single6gConfig_upgradedTo2g6gDbsWhenFlagEnabled() {
+    public void updateSpeedType_bridgedCapableWith6gConfig_get6gSpeedTypeWhenFlagEnabled() {
         mRepository.mIsDualBand = true;
         SoftApConfiguration config = new SoftApConfiguration.Builder()
                 .setBand(WIFI_6GHZ_BAND_PREFERRED).build();
@@ -478,7 +489,7 @@ public class WifiHotspotRepositoryTest {
 
         mRepository.updateSpeedType();
 
-        verify(mSpeedType).setValue(SPEED_2GHZ_6GHZ);
+        verify(mSpeedType).setValue(SPEED_6GHZ);
     }
 
     @Test
@@ -715,23 +726,23 @@ public class WifiHotspotRepositoryTest {
     }
 
     @Test
-    public void is5gAvailable_hasChannels_returnTrue() {
+    public void isChannelAvailable_5gHasChannels_returnTrue() {
         mRepository.mIs5gBandSupported = true;
         // Reset m5gBand to trigger an update
         mRepository.mBand5g.isChannelsReady = false;
 
-        assertThat(mRepository.is5gAvailable()).isTrue();
+        assertThat(mRepository.isChannelAvailable(mRepository.mBand5g)).isTrue();
     }
 
     @Test
-    public void is5gAvailable_noChannels_returnFalse() {
+    public void isChannelAvailable_5gHasNoChannels_returnFalse() {
         mRepository.mIs5gBandSupported = true;
         // Reset m5gBand to trigger an update
         mRepository.mBand5g.isChannelsReady = false;
         when(mWifiManager.getAllowedChannels(WifiScanner.WIFI_BAND_5_GHZ_WITH_DFS, OP_MODE_SAP))
                 .thenReturn(null);
 
-        assertThat(mRepository.is5gAvailable()).isFalse();
+        assertThat(mRepository.isChannelAvailable(mRepository.mBand5g)).isFalse();
     }
 
     @Test
@@ -759,23 +770,23 @@ public class WifiHotspotRepositoryTest {
     }
 
     @Test
-    public void is6gAvailable_hasChannels_returnTrue() {
+    public void isChannelAvailable_6gHasChannels_returnTrue() {
         mRepository.mIs6gBandSupported = true;
         // Reset m6gBand to trigger an update
         mRepository.mBand6g.isChannelsReady = false;
 
-        assertThat(mRepository.is6gAvailable()).isTrue();
+        assertThat(mRepository.isChannelAvailable(mRepository.mBand6g)).isTrue();
     }
 
     @Test
-    public void is6gAvailable_noChannels_returnFalse() {
+    public void isChannelAvailable_6gHasNoChannels_returnFalse() {
         mRepository.mIs6gBandSupported = true;
         // Reset m6gBand to trigger an update
         mRepository.mBand6g.isChannelsReady = false;
         when(mWifiManager.getAllowedChannels(WifiScanner.WIFI_BAND_6_GHZ, OP_MODE_SAP))
                 .thenReturn(null);
 
-        assertThat(mRepository.is6gAvailable()).isFalse();
+        assertThat(mRepository.isChannelAvailable(mRepository.mBand6g)).isFalse();
     }
 
     @Test
