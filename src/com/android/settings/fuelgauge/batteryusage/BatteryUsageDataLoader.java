@@ -24,6 +24,7 @@ import android.os.AsyncTask;
 import android.os.BatteryUsageStats;
 import android.util.Log;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.settings.fuelgauge.BatteryUsageHistoricalLogEntry.Action;
@@ -49,10 +50,23 @@ public final class BatteryUsageDataLoader {
     private BatteryUsageDataLoader() {}
 
     static void enqueueWork(final Context context, final boolean isFullChargeStart) {
+        enqueueWork(context, isFullChargeStart, /* onComplete= */ null);
+    }
+
+    static void enqueueWork(
+            final Context context,
+            final boolean isFullChargeStart,
+            @Nullable final Runnable onComplete) {
         AsyncTask.execute(
                 () -> {
-                    Log.d(TAG, "loadUsageDataSafely() in the AsyncTask");
-                    loadUsageDataSafely(context.getApplicationContext(), isFullChargeStart);
+                    try {
+                        Log.d(TAG, "loadUsageDataSafely() in the AsyncTask");
+                        loadUsageDataSafely(context.getApplicationContext(), isFullChargeStart);
+                    } finally {
+                        if (onComplete != null) {
+                            onComplete.run();
+                        }
+                    }
                 });
     }
 

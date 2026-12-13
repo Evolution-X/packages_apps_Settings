@@ -44,7 +44,7 @@ public final class PeriodicJobReceiver extends BroadcastReceiver {
         }
     }
 
-    private static void loadDataAndRefreshJob(Context context, Intent intent) {
+    private void loadDataAndRefreshJob(Context context, Intent intent) {
         final String action = intent == null ? "" : intent.getAction();
         if (!ACTION_PERIODIC_JOB_UPDATE.equals(action)) {
             Log.w(TAG, "receive unexpected action=" + action);
@@ -57,7 +57,15 @@ public final class PeriodicJobReceiver extends BroadcastReceiver {
             return;
         }
         BatteryUsageLogUtils.writeLog(context, Action.EXECUTE_JOB, "");
-        BatteryUsageDataLoader.enqueueWork(context, /* isFullChargeStart= */ false);
+        final PendingResult pendingResult = goAsync();
+        BatteryUsageDataLoader.enqueueWork(
+                context,
+                /* isFullChargeStart= */ false,
+                () -> {
+                    if (pendingResult != null) {
+                        pendingResult.finish();
+                    }
+                });
         Log.d(TAG, "refresh periodic job from action=" + action);
         PeriodicJobManager.getInstance(context).refreshJob(/* fromBoot= */ false);
         DatabaseUtils.clearExpiredDataIfNeeded(context);
