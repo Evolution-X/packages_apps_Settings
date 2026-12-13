@@ -70,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.Fragment
+import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferencePosition
 import com.android.axion.compose.preferences.SliderPreference
 import com.android.axion.compose.preferences.SwitchPreference
@@ -126,6 +127,44 @@ class BlurSettings : Fragment() {
             )
         }
 
+        var tintEnabled by remember {
+            mutableStateOf(Settings.Global.getInt(cr, KEY_TINT_ENABLED, 0) != 0)
+        }
+        var tintMode by remember {
+            mutableStateOf(
+                Settings.Global.getInt(cr, KEY_TINT_MODE, TINT_ACCENT)
+                    .coerceIn(TINT_ACCENT, TINT_SECONDARY)
+            )
+        }
+        var tintAlpha by remember {
+            mutableStateOf(
+                Settings.Global.getInt(cr, KEY_TINT_ALPHA, DEFAULT_TINT_ALPHA)
+                    .coerceIn(0, 100).toFloat()
+            )
+        }
+        var rimEnabled by remember {
+            mutableStateOf(Settings.Global.getInt(cr, KEY_RIM_ENABLED, 0) != 0)
+        }
+        var rimStyle by remember {
+            mutableStateOf(
+                Settings.Global.getInt(cr, KEY_RIM_STYLE, RIM_STYLE_CLASSIC)
+                    .coerceIn(RIM_STYLE_CLASSIC, RIM_STYLE_DIRECTIONAL)
+            )
+        }
+        var rimStrength by remember {
+            mutableStateOf(
+                Settings.Global.getInt(cr, KEY_RIM_STRENGTH, DEFAULT_RIM_STRENGTH)
+                    .coerceIn(0, 100).toFloat()
+            )
+        }
+        var rimLightAngle by remember {
+            mutableStateOf(
+                Math.floorMod(
+                    Settings.Global.getInt(cr, KEY_RIM_LIGHT_ANGLE, DEFAULT_RIM_LIGHT_ANGLE), 360
+                ).toFloat()
+            )
+        }
+
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ) { paddingValues ->
@@ -177,6 +216,135 @@ class BlurSettings : Fragment() {
                         enabled = blursEnabled,
                         position = PreferencePosition.Single
                     )
+                }
+
+                item {
+                    SwitchPreference(
+                        title = stringResource(R.string.blur_tint_title),
+                        summary = stringResource(R.string.blur_tint_summary),
+                        checked = tintEnabled,
+                        onCheckedChange = { newValue ->
+                            tintEnabled = newValue
+                            Settings.Global.putInt(cr, KEY_TINT_ENABLED, if (newValue) 1 else 0)
+                        },
+                        enabled = blursEnabled,
+                        position = if (tintEnabled) PreferencePosition.Top
+                            else PreferencePosition.Single
+                    )
+                }
+
+                if (tintEnabled) {
+                    item {
+                        ListPreference(
+                            title = stringResource(R.string.blur_tint_source_title),
+                            options = listOf(
+                                TINT_ACCENT.toString() to
+                                    stringResource(R.string.blur_tint_source_accent),
+                                TINT_SECONDARY.toString() to
+                                    stringResource(R.string.blur_tint_source_secondary),
+                            ),
+                            value = tintMode.toString(),
+                            onValueChange = { newValue ->
+                                tintMode = newValue.toInt()
+                                Settings.Global.putInt(cr, KEY_TINT_MODE, tintMode)
+                            },
+                            enabled = blursEnabled,
+                            position = PreferencePosition.Middle
+                        )
+                    }
+
+                    item {
+                        SliderPreference(
+                            title = stringResource(R.string.blur_tint_intensity_title),
+                            summary = "",
+                            value = tintAlpha,
+                            onValueChange = { tintAlpha = it },
+                            onValueChangeFinished = {
+                                Settings.Global.putInt(cr, KEY_TINT_ALPHA, tintAlpha.roundToInt())
+                            },
+                            valueRange = 0f..100f,
+                            steps = 99,
+                            displayValue = "${tintAlpha.roundToInt()}%",
+                            enabled = blursEnabled,
+                            position = PreferencePosition.Bottom
+                        )
+                    }
+                }
+
+                item {
+                    SwitchPreference(
+                        title = stringResource(R.string.blur_rim_title),
+                        summary = stringResource(R.string.blur_rim_summary),
+                        checked = rimEnabled,
+                        onCheckedChange = { newValue ->
+                            rimEnabled = newValue
+                            Settings.Global.putInt(cr, KEY_RIM_ENABLED, if (newValue) 1 else 0)
+                        },
+                        enabled = blursEnabled,
+                        position = if (rimEnabled) PreferencePosition.Top
+                            else PreferencePosition.Single
+                    )
+                }
+
+                if (rimEnabled) {
+                    item {
+                        ListPreference(
+                            title = stringResource(R.string.blur_rim_style_title),
+                            options = listOf(
+                                RIM_STYLE_CLASSIC.toString() to
+                                    stringResource(R.string.blur_rim_style_classic),
+                                RIM_STYLE_DIRECTIONAL.toString() to
+                                    stringResource(R.string.blur_rim_style_directional),
+                            ),
+                            value = rimStyle.toString(),
+                            onValueChange = { newValue ->
+                                rimStyle = newValue.toInt()
+                                Settings.Global.putInt(cr, KEY_RIM_STYLE, rimStyle)
+                            },
+                            enabled = blursEnabled,
+                            position = PreferencePosition.Middle
+                        )
+                    }
+
+                    item {
+                        SliderPreference(
+                            title = stringResource(R.string.blur_rim_strength_title),
+                            summary = "",
+                            value = rimStrength,
+                            onValueChange = { rimStrength = it },
+                            onValueChangeFinished = {
+                                Settings.Global.putInt(
+                                    cr, KEY_RIM_STRENGTH, rimStrength.roundToInt()
+                                )
+                            },
+                            valueRange = 0f..100f,
+                            steps = 99,
+                            displayValue = "${rimStrength.roundToInt()}%",
+                            enabled = blursEnabled,
+                            position = if (rimStyle == RIM_STYLE_DIRECTIONAL)
+                                PreferencePosition.Middle else PreferencePosition.Bottom
+                        )
+                    }
+
+                    if (rimStyle == RIM_STYLE_DIRECTIONAL) {
+                        item {
+                            SliderPreference(
+                                title = stringResource(R.string.blur_rim_light_angle_title),
+                                summary = "",
+                                value = rimLightAngle,
+                                onValueChange = { rimLightAngle = it },
+                                onValueChangeFinished = {
+                                    Settings.Global.putInt(
+                                        cr, KEY_RIM_LIGHT_ANGLE, rimLightAngle.roundToInt()
+                                    )
+                                },
+                                valueRange = 0f..359f,
+                                displayValue = "${rimLightAngle.roundToInt()}°",
+                                enabled = blursEnabled,
+                                position = PreferencePosition.Bottom
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -465,6 +633,22 @@ class BlurSettings : Fragment() {
         private const val MAX_BLUR_RADIUS_PCT = 100f
         private const val BLUR_RADIUS_PCT_STEPS = 99
         private const val MAX_PREVIEW_BLUR_RADIUS_DP = 34f
+
+        // Read by com.android.internal.graphics.drawable.AxBlurCustomization.
+        private const val KEY_TINT_ENABLED = "ax_blur_tint_override_enabled"
+        private const val KEY_TINT_MODE = "ax_blur_tint_override_mode"
+        private const val KEY_TINT_ALPHA = "ax_blur_tint_override_alpha"
+        private const val KEY_RIM_ENABLED = "ax_blur_rim_enabled"
+        private const val KEY_RIM_STYLE = "ax_blur_rim_style"
+        private const val KEY_RIM_STRENGTH = "ax_blur_rim_strength"
+        private const val KEY_RIM_LIGHT_ANGLE = "ax_blur_rim_light_angle"
+        private const val TINT_ACCENT = 0
+        private const val TINT_SECONDARY = 1
+        private const val DEFAULT_TINT_ALPHA = 50
+        private const val RIM_STYLE_CLASSIC = 0
+        private const val RIM_STYLE_DIRECTIONAL = 1
+        private const val DEFAULT_RIM_STRENGTH = 100
+        private const val DEFAULT_RIM_LIGHT_ANGLE = 131
     }
 
 }

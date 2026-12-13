@@ -442,4 +442,19 @@
     <string name="lockscreen_display_timeout_5m">5 minutes</string>
     <string name="lockscreen_display_timeout_10m">10 minutes</string>
     <string name="lockscreen_display_timeout_30m">30 minutes</string>
+
+    <!-- Blur: tint and edge highlight -->
+    <string name="blur_tint_title">Tint blur</string>
+    <string name="blur_tint_summary">Lay a color wash over blurred surfaces</string>
+    <string name="blur_tint_source_title">Tint color</string>
+    <string name="blur_tint_source_accent">Accent</string>
+    <string name="blur_tint_source_secondary">Secondary accent</string>
+    <string name="blur_tint_intensity_title">Tint intensity</string>
+    <string name="blur_rim_title">Edge highlight</string>
+    <string name="blur_rim_summary">Draw a frosted glass rim around blurred surfaces</string>
+    <string name="blur_rim_style_title">Highlight style</string>
+    <string name="blur_rim_style_classic">Frosted</string>
+    <string name="blur_rim_style_directional">Directional glass</string>
+    <string name="blur_rim_strength_title">Highlight strength</string>
+    <string name="blur_rim_light_angle_title">Light angle</string>
 </resources>
