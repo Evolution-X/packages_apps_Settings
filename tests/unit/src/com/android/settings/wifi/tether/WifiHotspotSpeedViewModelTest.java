@@ -222,6 +222,17 @@ public class WifiHotspotSpeedViewModelTest {
 
     @Test
     @UiThreadTest
+    public void on5gAvailableChanged_notAvailable_hide5g() {
+        mViewModel.mSpeedInfo5g.mIsVisible = true;
+
+        mViewModel.on5gAvailableChanged(false);
+
+        verify(mSpeedInfoMapData).setValue(mViewModel.mSpeedInfoMap);
+        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_5GHZ).mIsVisible).isFalse();
+    }
+
+    @Test
+    @UiThreadTest
     public void on5gAvailableChanged_inSingleBand_setLiveDataToShowSingleBand() {
         when(mWifiHotspotRepository.isDualBand()).thenReturn(false);
 
@@ -235,14 +246,14 @@ public class WifiHotspotSpeedViewModelTest {
 
     @Test
     @UiThreadTest
-    public void on5gAvailableChanged_inDualBandAnd5gUnavailable_setLiveDataToShowSingleBand() {
+    public void on5gAvailableChanged_inDualBandAnd5gUnavailable_setLiveDataToShow2gOnly() {
         when(mWifiHotspotRepository.isDualBand()).thenReturn(true);
 
         mViewModel.on5gAvailableChanged(false);
 
         verify(mSpeedInfoMapData).setValue(mViewModel.mSpeedInfoMap);
         assertThat(mViewModel.mSpeedInfoMap.get(SPEED_2GHZ).mIsVisible).isTrue();
-        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_5GHZ).mIsVisible).isTrue();
+        assertThat(mViewModel.mSpeedInfoMap.get(SPEED_5GHZ).mIsVisible).isFalse();
         assertThat(mViewModel.mSpeedInfoMap.get(SPEED_2GHZ_5GHZ).mIsVisible).isFalse();
     }
 
