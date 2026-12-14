@@ -104,6 +104,7 @@ public class WifiHotspotSpeedViewModel extends AndroidViewModel {
         boolean showDualBand = mWifiHotspotRepository.isDualBand() && available;
         log("on5gAvailableChanged(), showDualBand:" + showDualBand);
         mSpeedInfo2g5g.mIsVisible = showDualBand;
+        mSpeedInfo5g.mIsVisible = available;
         updateSpeedInfoMapData();
     }
 
