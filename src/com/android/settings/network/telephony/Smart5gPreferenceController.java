@@ -129,8 +129,10 @@ public class Smart5gPreferenceController extends TelephonyTogglePreferenceContro
 
     @Override
     public boolean isChecked() {
+        final int defaultValue = mContext.getResources().getBoolean(
+                com.android.internal.R.bool.config_supportSmart5G) ? 1 : 0;
         return Settings.System.getIntForUser(mContext.getContentResolver(),
-                SMART_5G + mSubId, 0, UserHandle.USER_CURRENT) == 1;
+                SMART_5G + mSubId, defaultValue, UserHandle.USER_CURRENT) == 1;
     }
 
     protected boolean isCallStateIdle() {
