@@ -25,7 +25,7 @@
     <!-- Deep Sleep percentage in device info -->
     <string name="status_sleep_time">Глибокий сон</string>
     <!-- Face enroll finish text -->
-    <string name="security_settings_face_enroll_finish_description_with_bp">Тепер ви можете використовувати своє обличчя, щоб розблокувати ваш телефон або підтвердити це, наприклад, коли ви ввійдете до додатків або підтвердите покупку</string>
+    <string name="security_settings_face_enroll_finish_description_with_bp" product="default">Тепер ви можете використовувати своє обличчя, щоб розблокувати ваш телефон або підтвердити це, наприклад, коли ви ввійдете до додатків або підтвердите покупку</string>
     <!-- Display settings screen, setting option to toggle sleep on face down -->
     <string name="face_down_sleep_title">Розпізнавання обличчям вниз</string>
     <!-- Display settings screen, setting option summary to toggle sleep on face down -->

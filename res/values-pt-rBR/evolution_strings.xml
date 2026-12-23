@@ -25,7 +25,7 @@
     <!-- Deep Sleep percentage in device info -->
     <string name="status_sleep_time">Suspensão profunda</string>
     <!-- Face enroll finish text -->
-    <string name="security_settings_face_enroll_finish_description_with_bp">Agora você pode usar seu rosto para desbloquear o telefone ou confirmar que é você, como ao fazer login em apps ou aprovar uma compra</string>
+    <string name="security_settings_face_enroll_finish_description_with_bp" product="default">Agora você pode usar seu rosto para desbloquear o telefone ou confirmar que é você, como ao fazer login em apps ou aprovar uma compra</string>
     <!-- Display settings screen, setting option to toggle sleep on face down -->
     <string name="face_down_sleep_title">Detecção de tela voltada para baixo</string>
     <!-- Display settings screen, setting option summary to toggle sleep on face down -->
