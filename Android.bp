@@ -101,6 +101,7 @@ android_library {
         "android.hardware.dumpstate-V1-java",
         "android.service.personalcontext.flags-aconfig-java",
         "com.android.webapp.flags-aconfig-exported-java",
+        "com.google.hardware.biometrics.sidefps.fingerprint-ext-V1-java",
         "com_android_server_accessibility_flags_lib",
         "connectivity_flags_lib",
         "glide",
