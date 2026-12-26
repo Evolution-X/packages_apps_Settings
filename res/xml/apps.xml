@@ -86,6 +86,16 @@
     </Preference>
 
     <Preference
+        android:key="app_lock_page"
+        android:title="@string/app_lock_page_title"
+        android:summary="@string/app_lock_page_summary"
+        android:order="-994"
+        settings:controller="com.android.settings.safetycenter.ui.applock.AppLockPreferenceController"
+        settings:searchable="false">
+        <intent android:action="android.settings.APP_LOCK_SETTINGS"/>
+    </Preference>
+
+    <Preference
         android:key="game_settings"
         android:title="@string/game_space_title"
         android:summary="@string/game_space_summary"
