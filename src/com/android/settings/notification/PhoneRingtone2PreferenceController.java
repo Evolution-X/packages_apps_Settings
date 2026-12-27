@@ -18,7 +18,6 @@ package com.android.settings.notification;
 
 import android.content.Context;
 import android.media.RingtoneManager;
-import android.media.audio.Flags;
 import android.telephony.TelephonyManager;
 
 import androidx.preference.Preference;
@@ -63,9 +62,6 @@ public class PhoneRingtone2PreferenceController extends RingtonePreferenceContro
 
     @Override
     public boolean isAvailable() {
-        if (isRingtoneVibrationEnabled()) {
-            return false;
-        }
         final TelephonyManager telephonyManager =
                 (TelephonyManager) mContext.getSystemService(Context.TELEPHONY_SERVICE);
         return Utils.isVoiceCapable(mContext) && telephonyManager != null
@@ -75,10 +71,5 @@ public class PhoneRingtone2PreferenceController extends RingtonePreferenceContro
     @Override
     public int getRingtoneType() {
         return RingtoneManager.TYPE_RINGTONE;
-    }
-
-    private boolean isRingtoneVibrationEnabled() {
-        return Flags.enableRingtoneHapticsCustomization() && mContext.getResources().getBoolean(
-                com.android.internal.R.bool.config_ringtoneVibrationSettingsSupported);
     }
 }

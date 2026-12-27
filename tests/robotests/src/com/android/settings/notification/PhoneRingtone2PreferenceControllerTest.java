@@ -24,9 +24,6 @@ import static org.mockito.Mockito.when;
 import android.content.Context;
 import android.content.res.Resources;
 import android.media.RingtoneManager;
-import android.media.audio.Flags;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 import android.telephony.TelephonyManager;
 
 import androidx.preference.PreferenceScreen;
@@ -35,7 +32,6 @@ import com.android.settings.DefaultRingtonePreference;
 import com.android.settings.R;
 
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
@@ -62,9 +58,6 @@ public class PhoneRingtone2PreferenceControllerTest {
 
     private PhoneRingtone2PreferenceController mController;
 
-    @Rule
-    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -89,11 +82,7 @@ public class PhoneRingtone2PreferenceControllerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_RINGTONE_HAPTICS_CUSTOMIZATION)
     public void isAvailable_notVoiceCapable_shouldReturnFalse() {
-        when(mMockResources
-                .getBoolean(com.android.internal.R.bool.config_ringtoneVibrationSettingsSupported))
-                .thenReturn(false);
         when(mMockResources.getBoolean(com.android.settings.R.bool.config_show_sim_info))
                 .thenReturn(true);
         when(mTelephonyManager.isDeviceVoiceCapable()).thenReturn(false);
@@ -103,11 +92,7 @@ public class PhoneRingtone2PreferenceControllerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_RINGTONE_HAPTICS_CUSTOMIZATION)
     public void isAvailable_notMultiSimEnabled_shouldReturnFalse() {
-        when(mMockResources
-                .getBoolean(com.android.internal.R.bool.config_ringtoneVibrationSettingsSupported))
-                .thenReturn(false);
         when(mMockResources.getBoolean(com.android.settings.R.bool.config_show_sim_info))
                 .thenReturn(true);
         when(mTelephonyManager.isDeviceVoiceCapable()).thenReturn(true);
@@ -117,11 +102,7 @@ public class PhoneRingtone2PreferenceControllerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_RINGTONE_HAPTICS_CUSTOMIZATION)
     public void isAvailable_VoiceCapable_and_MultiSimEnabled_shouldReturnTrue() {
-        when(mMockResources
-                .getBoolean(com.android.internal.R.bool.config_ringtoneVibrationSettingsSupported))
-                .thenReturn(false);
         when(mMockResources.getBoolean(com.android.settings.R.bool.config_show_sim_info))
                 .thenReturn(true);
         when(mTelephonyManager.isDeviceVoiceCapable()).thenReturn(true);
