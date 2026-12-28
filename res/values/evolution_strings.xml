@@ -12,7 +12,7 @@
     <!-- Android version screen, build maintainer -->
     <string name="build_maintainer">Build maintainer</string>
     <string name="build_maintainer_summary" translatable="false">Unknown</string>
-    <string name="build_maintainer_donate_url" translatable="false">https://linktr.ee/joeyhuab</string>
+    <string name="build_maintainer_donate_url" translatable="false"></string>
 
     <!-- Screenshot shutter -->
     <string name="screenshot_shutter_sound_title">Screenshot sound</string>
