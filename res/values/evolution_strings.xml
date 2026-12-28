@@ -11,7 +11,7 @@
     <string name="build_maintainer_label">Maintained by</string>
     <string name="build_maintainer">Build maintainer</string>
     <string name="build_maintainer_summary" translatable="false">Unknown</string>
-    <string name="build_maintainer_donate_url" translatable="false">https://linktr.ee/joeyhuab</string>
+    <string name="build_maintainer_donate_url" translatable="false"></string>
     <string name="maintainer_link_github">GitHub profile</string>
     <string name="maintainer_link_donate">Donate</string>
     <string name="maintainer_support">Support</string>
